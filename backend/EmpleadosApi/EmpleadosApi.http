@@ -1,0 +1,49 @@
+@BaseUrl = http://localhost:5000
+
+### 1. Listar todos los empleados (200 OK)
+GET {{BaseUrl}}/api/empleados
+Accept: application/json
+
+### 2. Obtener empleado por Id existente (200 OK)
+GET {{BaseUrl}}/api/empleados/1
+Accept: application/json
+
+### 3. Obtener empleado inexistente (404 Not Found)
+GET {{BaseUrl}}/api/empleados/9999
+Accept: application/json
+
+### 4. Crear empleado válido (201 Created)
+POST {{BaseUrl}}/api/empleados
+Content-Type: application/json
+
+{
+  "nombre": "Luis Alberto Gómez Pérez",
+  "telefono": "4495551234",
+  "puesto": "Desarrollador Fullstack",
+  "fechaIngreso": "2026-01-15"
+}
+
+### 5. Crear empleado con campos vacíos (400 Bad Request)
+POST {{BaseUrl}}/api/empleados
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "telefono": "",
+  "puesto": "",
+  "fechaIngreso": null
+}
+
+### 6. Actualizar empleado existente (200 OK)
+PUT {{BaseUrl}}/api/empleados/1
+Content-Type: application/json
+
+{
+  "nombre": "Ana Sofía Martínez López",
+  "telefono": "4499998888",
+  "puesto": "Desarrolladora Backend Senior",
+  "fechaIngreso": "2024-03-15"
+}
+
+### 7. Eliminar empleado (204 No Content - usa un Id de prueba)
+DELETE {{BaseUrl}}/api/empleados/5
