@@ -1,56 +1,107 @@
-# Sistema de Registro de Empleados (CRUD)
+# Registro de Empleados (CRUD)
 
-Aplicación Fullstack para la gestión de un directorio de personal con operaciones CRUD completas (Crear, Listar, Actualizar y Eliminar), arquitectura en capas en .NET, pruebas unitarias con xUnit, persistencia en SQL Server y cliente web en React + TypeScript.
+> **Repositorio:** https://github.com/renerangelb-bit/prueba-tecnica-empleados-dotnet-react  
+> **Nota de entrega:** Intenté subir la prueba a CodeGlobal (modalidad Peticiones Libres), pero la plataforma me marcó “Límite alcanzado” incluso sin `bin`, `obj` ni `node_modules` (el total era 34.4 KB). Por eso dejo aquí el proyecto completo: backend, pruebas unitarias, frontend y respaldos de la base de datos.
 
----
+CRUD de empleados con ASP.NET Core Web API, SQL Server y React.
 
-## Stack Tecnológico
+## Stack y versiones
 
-- **Backend:** ASP.NET Core Web API — **.NET 10** (`net10.0`)
-  - Entity Framework Core (`10.0.*`) con SQL Server Provider y configuración por Fluent API
-  - Documentación interactiva con OpenAPI (`10.0.16`) y **Scalar** (`Scalar.AspNetCore`)
-  - Manejo global de excepciones con `IExceptionHandler` y respuestas estándar `ProblemDetails` (RFC 7807)
-  - Pruebas unitarias con **xUnit** (`EmpleadosApi.Tests`)
-- **Base de Datos:** **SQL Server Express** (`.\SQLEXPRESS`)
-- **Frontend:** **React + Vite + TypeScript** (modo estricto)
-  - Tailwind CSS v4 (`@tailwindcss/vite`), `react-hook-form`, `lucide-react`, `sonner`
+- **Backend:** .NET 10 (`net10.0`, SDK `10.0.300`), ASP.NET Core Web API, Entity Framework Core 10, xUnit y Scalar para la documentación OpenAPI.
+- **Base de datos:** SQL Server Express (`.\SQLEXPRESS`).
+- **Frontend:** Node.js `v24.12.0`, React `19.x`, TypeScript en modo estricto, Vite, Tailwind CSS v4, `react-hook-form`, `lucide-react` y `sonner`.
 
----
+## Estructura del proyecto
 
-## Arquitectura del Proyecto
+### Backend (`backend/PruebaEtronic.slnx`)
 
-### Backend (`backend/`)
-Solución `PruebaEtronic.sln` compuesta por dos proyectos:
+- `EmpleadosApi/`: la API está organizada por carpetas: `Models`, `Data`, `DTOs`, `Repositories`, `Services`, `Controllers` y `Exceptions`.
+  - `Empleado` usa `DateOnly` para `FechaIngreso` y así evitar desfases de fecha por zona horaria.
+  - Los errores no controlados pasan por `GlobalExceptionHandler`, que devuelve `ProblemDetails` (RFC 7807) sin exponer detalles internos.
+  - También dejé `EmpleadosApi.http` con peticiones listas para probar cada endpoint desde VS Code o Visual Studio.
 
-1. **`EmpleadosApi/`** (Web API en capas)
-   - `Models/` — Entidad `Empleado` (`DateOnly` para `FechaIngreso`, evitando desfases de zona horaria).
-   - `Data/` — `AppDbContext` configurado con Fluent API respetando exactamente tipos y longitudes de la tabla `Empleados`.
-   - `DTOs/` — `EmpleadoCreateDto`, `EmpleadoUpdateDto` y `EmpleadoResponseDto` con validaciones por Data Annotations.
-   - `Repositories/` — `IEmpleadoRepository` y `EmpleadoRepository` (consultas asíncronas con `AsNoTracking()` en lecturas).
-   - `Services/` — `IEmpleadoService` y `EmpleadoService` (normalización con `Trim()`, mapeo y lógica de negocio).
-   - `Controllers/` — `EmpleadosController` delgado con códigos HTTP explícitos (`200`, `201`, `204`, `400`, `404`).
-   - `Exceptions/` — `GlobalExceptionHandler` para capturar excepciones no controladas sin exponer detalles internos.
-   - `EmpleadosApi.http` — Colección de peticiones lista para probar cada endpoint desde VS Code o Visual Studio.
-
-2. **`EmpleadosApi.Tests/`** (Pruebas unitarias)
-   - `Fakes/FakeEmpleadoRepository.cs` — Repositorio en memoria para aislar las pruebas de SQL Server.
-   - `Services/EmpleadoServiceTests.cs` — 8 pruebas unitarias que validan listado, consulta por Id, alta con limpieza de espacios, actualización, eliminación y manejo de registros inexistentes.
+- `EmpleadosApi.Tests/`: tiene 8 pruebas unitarias con xUnit sobre `EmpleadoService`. Usan `FakeEmpleadoRepository` en memoria, así que no necesitas SQL Server para correrlas.
 
 ### Frontend (`frontend/`)
-- `src/types/empleado.ts` — Contratos TypeScript alineados con los DTOs y `ProblemDetails`.
-- `src/services/empleadosApi.ts` — Cliente HTTP tipado basado en `fetch` con manejo centralizado de errores (`ApiError`) y soporte de `AbortSignal`.
-- `src/utils/empleadosUtils.ts` — Formato de fechas locales, cálculo de antigüedad, iniciales y exportación a CSV con BOM UTF-8 (compatible con acentos en Excel).
-- `src/components/` — `EmpleadoTable` (búsqueda, filtro por puesto, ordenamiento por columnas, copia rápida de teléfono y skeletons de carga), `EmpleadoModal` (panel lateral para alta/edición con validación y contadores de caracteres) y `ConfirmDeleteModal`.
-- **Extras de interfaz:** Barra de métricas en tiempo real (total de personal, puestos distintos, antigüedad promedio y último ingreso), indicador de estado de conexión con la API y modo claro/oscuro persistente.
 
----
+- `src/components/`: tabla con búsqueda, filtro por puesto, ordenamiento, copia rápida de teléfono, modal de alta/edición con validaciones y confirmación antes de eliminar.
+- `src/utils/empleadosUtils.ts`: cálculo de antigüedad, formato de fechas locales y exportación a CSV con BOM UTF-8 para que Excel muestre bien los acentos.
 
-## Configuración de la Base de Datos
+### Base de datos (`database/`)
 
-El archivo `basedatos.zip` incluye tanto el script idempotente (`script_empleados.sql`) como el respaldo nativo (`PruebaEtronicDB.bak`). Puedes inicializar la base de datos con cualquiera de las dos opciones:
+- `script_empleados.sql`: script idempotente que crea `PruebaEtronicDB`, la tabla `Empleados` y 4 registros de prueba.
+- `PruebaEtronicDB.bak`: respaldo nativo de SQL Server Express.
 
-### Opción A: Ejecutar el script SQL (recomendada)
-Abre `script_empleados.sql` en SQL Server Management Studio (SSMS) y ejecútalo, o desde terminal:
+## Configuración de la base de datos
+
+Para crear la base tienes dos opciones:
+
+### Opción A: Ejecutar el script SQL (la más rápida)
+
+Abre `database/script_empleados.sql` en SSMS y ejecútalo, o corre esto en PowerShell desde la raíz del proyecto:
 
 ```powershell
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i "script_empleados.sql"
+sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i "database\script_empleados.sql"
+```
+
+### Opción B: Restaurar el respaldo `.bak`
+
+En SSMS, haz clic derecho en **Databases > Restore Database > Device** y selecciona `database/PruebaEtronicDB.bak`.
+
+### Cadena de conexión de ejemplo
+
+Va en `backend/EmpleadosApi/appsettings.json`. Si tu instancia no es `.\SQLEXPRESS`, cambia `Server`:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.\\SQLEXPRESS;Database=PruebaEtronicDB;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+```
+
+## Cómo ejecutar el proyecto
+
+### 1. Correr las pruebas unitarias
+
+Desde la raíz del proyecto:
+
+```powershell
+dotnet test backend/PruebaEtronic.slnx
+```
+
+Resultado esperado: 8 pruebas aprobadas y 0 fallidas.
+
+### 2. Levantar el backend
+
+```powershell
+cd backend/EmpleadosApi
+dotnet restore
+dotnet run
+```
+
+La API queda en `http://localhost:5137` y en desarrollo la documentación de Scalar está en `http://localhost:5137/scalar/v1`.
+
+### 3. Levantar el frontend
+
+En otra terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+*(Si cambiaste el puerto del backend, copia `frontend/.env.example` a `frontend/.env` y actualiza la URL de la API).*
+
+Abre `http://localhost:5173` en tu navegador.
+
+## Endpoints principales
+
+| Método | Ruta | Descripción | Respuestas |
+|---|---|---|---|
+| `GET` | `/api/empleados` | Lista todos los empleados | `200 OK` |
+| `GET` | `/api/empleados/{id}` | Obtiene un empleado por Id | `200 OK`, `404 Not Found` |
+| `POST` | `/api/empleados` | Crea un nuevo empleado | `201 Created`, `400 Bad Request` |
+| `PUT` | `/api/empleados/{id}` | Actualiza un empleado existente | `200 OK`, `400 Bad Request`, `404 Not Found` |
+| `DELETE` | `/api/empleados/{id}` | Elimina un empleado por Id | `204 No Content`, `404 Not Found` |
